@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppUpdaterPlugin.class);
         registerPlugin(ShiftNotificationPlugin.class);
         registerPlugin(AppIconPlugin.class);
+        registerPlugin(DeviceIdPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

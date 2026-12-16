@@ -125,6 +125,20 @@ export interface Translations {
   retryBtn: string;
   downloadErrorDefault: string;
   installErrorDefault: string;
+
+  // ActivationModal
+  activationBadge: string;
+  activationTitle: string;
+  activationSubtitle: string;
+  activationCodeLabel: string;
+  activationCodePlaceholder: string;
+  activateBtn: string;
+  activatingBtn: string;
+  activationInvalid: string;
+  activationUsedOther: string;
+  activationRevoked: string;
+  activationNetworkErr: string;
+  activationOfflineNote: string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -251,6 +265,19 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     retryBtn: 'Reîncearcă',
     downloadErrorDefault: 'Eroare la descărcarea actualizării.',
     installErrorDefault: 'Nu s-a putut porni instalarea.',
+
+    activationBadge: 'Licență Personală',
+    activationTitle: 'Activare Aplicație',
+    activationSubtitle: 'Introdu codul unic de activare primit pentru acest telefon.',
+    activationCodeLabel: 'Cod de activare',
+    activationCodePlaceholder: 'ex. DORA-2026-01',
+    activateBtn: 'Activează Aplicația',
+    activatingBtn: 'Se verifică codul...',
+    activationInvalid: 'Cod invalid. Verifică și încearcă din nou.',
+    activationUsedOther: 'Acest cod a fost deja activat pe un alt telefon.',
+    activationRevoked: 'Acest cod a fost dezactivat.',
+    activationNetworkErr: 'Ai nevoie de internet pentru prima activare.',
+    activationOfflineNote: 'După activare, aplicația funcționează 100% offline.',
   },
 
   en: {
@@ -376,6 +403,19 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     retryBtn: 'Retry',
     downloadErrorDefault: 'Failed to download the update.',
     installErrorDefault: 'Could not launch the installer.',
+
+    activationBadge: 'Personal License',
+    activationTitle: 'App Activation',
+    activationSubtitle: 'Enter the unique activation code provided for this phone.',
+    activationCodeLabel: 'Activation code',
+    activationCodePlaceholder: 'e.g. DORA-2026-01',
+    activateBtn: 'Activate App',
+    activatingBtn: 'Verifying code...',
+    activationInvalid: 'Invalid code. Please check and try again.',
+    activationUsedOther: 'This code is already activated on another phone.',
+    activationRevoked: 'This code has been disabled.',
+    activationNetworkErr: 'Internet connection is required for first-time activation.',
+    activationOfflineNote: 'After activation, the app works 100% offline.',
   },
 
   fil: {
@@ -501,5 +541,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     retryBtn: 'Subukan muli',
     downloadErrorDefault: 'Nabigo ang pag-download ng update.',
     installErrorDefault: 'Hindi masimulan ang pag-install.',
+
+    activationBadge: 'Personal na Lisensya',
+    activationTitle: 'Pag-activate ng App',
+    activationSubtitle: 'Ilagay ang natatanging activation code para sa teleponong ito.',
+    activationCodeLabel: 'Activation code',
+    activationCodePlaceholder: 'hal. DORA-2026-01',
+    activateBtn: 'I-activate ang App',
+    activatingBtn: 'Sinusuri ang code...',
+    activationInvalid: 'Hindi wastong code. Pakisuri at subukan muli.',
+    activationUsedOther: 'Ang code na ito ay nagamit na sa ibang telepono.',
+    activationRevoked: 'Na-disable ang code na ito.',
+    activationNetworkErr: 'Kailangan ng internet para sa unang pag-activate.',
+    activationOfflineNote: 'Pagkatapos ma-activate, gumagana ang app nang 100% offline.',
   },
 };

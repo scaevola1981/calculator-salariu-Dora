@@ -4,13 +4,18 @@ import { Dashboard } from './components/Dashboard';
 import { CalendarPage } from './components/CalendarPage';
 import { NavBar } from './components/NavBar';
 import { OnboardingModal } from './components/OnboardingModal';
+import { ActivationModal } from './components/ActivationModal';
 import { UpdateModal } from './components/UpdateModal';
+import { isActivationConfigured, loadStoredActivation } from './utils/activation';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { formatMinutesToHM, formatMoney } from './utils/timeFormat';
 import { CheckCircle2, PlayCircle, X } from 'lucide-react';
 
 const AppContent: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'calendar'>('dashboard');
+  const [isActivated, setIsActivated] = useState<boolean>(
+    () => !isActivationConfigured() || Boolean(loadStoredActivation())
+  );
   const [shiftStartedToast, setShiftStartedToast] = useState<boolean>(false);
   const [shiftFinishedToast, setShiftFinishedToast] = useState<{
     durationMinutes: number;
@@ -65,11 +70,14 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col justify-between max-w-md mx-auto px-4 relative">
+      {/* Device-locked License Activation (if Firebase is configured) */}
+      {!isActivated && <ActivationModal onActivated={() => setIsActivated(true)} />}
+
       {/* First-install animated Onboarding */}
-      {!isOnboarded && <OnboardingModal />}
+      {isActivated && !isOnboarded && <OnboardingModal />}
 
       {/* Automatic Update Prompt Modal (Actualizează / Mai târziu) */}
-      {isOnboarded && updatePromptOpen && updateInfo?.hasUpdate && (
+      {isActivated && isOnboarded && updatePromptOpen && updateInfo?.hasUpdate && (
         <UpdateModal
           updateInfo={updateInfo}
           onClose={dismissUpdatePrompt}

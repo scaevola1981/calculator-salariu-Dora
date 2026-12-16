@@ -1,0 +1,129 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structure:
+//
+// Collection: activation_codes
+// Document ID: {code} - Secret activation code string (e.g., "DORA-2026-01")
+// Access Model: Unauthenticated standalone Android app (no Firebase Auth).
+//               Clients may only fetch an exact code by document ID (get)
+//               and perform a one-time device-lock claim (update).
+//               All code creation, deletion, and admin edits happen exclusively
+//               via Firebase Console or Admin SDK.
+// Fields:
+//   - ownerLabel: string (optional, admin-managed, immutable by clients)
+//       Human-readable label for the code recipient.
+//   - isActive: bool (required, admin-managed, immutable by clients)
+//       Must be true for a code to be claimed.
+//   - deviceId: string | null (absent, null, or "" while unclaimed; once claimed,
+//       string of length 6..128 permanently locking the code to one device)
+//   - activatedAt: string (written on claim; ISO-8601 timestamp string of
+//       length 10..64)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated (reserved for future auth-gated collections)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource (reserved for future user-owned documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure UID field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate string type and inclusive length bounds
+    function validStringLength(data, field, minLen, maxLen) {
+      return field in data &&
+        data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    // Validate that only the specified keys are added, removed, or modified
+    function onlyAllowedKeysModified(allowedKeys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedKeys);
+    }
+
+    // Check if an activation code has not yet been claimed by any device
+    function isUnclaimed(data) {
+      return !('deviceId' in data) ||
+        data.deviceId == null ||
+        data.deviceId == '';
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    // Validates the post-update state of a claimed activation code document.
+    // Enforces strict types, length bounds (anti-DoS), and active status.
+    function isValidActivationClaim(data) {
+      return hasRequiredFields(['isActive', 'deviceId', 'activatedAt']) &&
+        data.isActive is bool &&
+        data.isActive == true &&
+        validStringLength(data, 'deviceId', 6, 128) &&
+        validStringLength(data, 'activatedAt', 10, 64);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /activation_codes/{code} {
+      // Explicitly allow single-document lookup by exact secret code ID.
+      // Clients must know the exact document ID; enumeration is blocked below.
+      allow get: if true;
+
+      // Block collection listing and queries to prevent code enumeration.
+      allow list: if false;
+
+      // Only Firebase Console / Admin SDK may create or delete activation codes.
+      allow create, delete: if false;
+
+      // Allow a single, irreversible device-lock claim when the code is active
+      // and unclaimed. Only `deviceId` and `activatedAt` may be modified, and
+      // the resulting document must pass full schema and length validation.
+      allow update: if 'isActive' in resource.data &&
+        resource.data.isActive == true &&
+        isUnclaimed(resource.data) &&
+        onlyAllowedKeysModified(['deviceId', 'activatedAt']) &&
+        isValidActivationClaim(request.resource.data);
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
