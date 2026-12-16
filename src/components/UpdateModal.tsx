@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Capacitor, PluginListenerHandle } from '@capacitor/core';
 import { APP_VERSION, AppUpdater, UpdateInfo } from '../utils/updater';
+import { useWork } from '../context/WorkContext';
 import { Download, X, CheckCircle2, AlertCircle, ShieldCheck, ArrowRight } from 'lucide-react';
 
 interface UpdateModalProps {
@@ -11,6 +12,7 @@ interface UpdateModalProps {
 type UpdateStage = 'ready' | 'downloading' | 'needs_permission' | 'installing' | 'error';
 
 export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose }) => {
+  const { t } = useWork();
   const [stage, setStage] = useState<UpdateStage>('ready');
   const [progress, setProgress] = useState<number>(0);
   const [errorMsg, setErrorMsg] = useState<string>('');
@@ -64,7 +66,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
       }
     } catch (err: any) {
       setStage('error');
-      setErrorMsg(err?.message || 'Eroare la descărcarea actualizării.');
+      setErrorMsg(err?.message || t.downloadErrorDefault);
     }
   };
 
@@ -79,7 +81,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
       }
     } catch (err: any) {
       setStage('error');
-      setErrorMsg(err?.message || 'Nu s-a putut porni instalarea.');
+      setErrorMsg(err?.message || t.installErrorDefault);
     }
   };
 
@@ -94,10 +96,10 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
             </div>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                Actualizare Aplicație
+                {t.updateModalSubtitle}
               </span>
               <h3 className="text-base font-extrabold text-white">
-                Versiune nouă disponibilă
+                {t.updateModalTitle}
               </h3>
             </div>
           </div>
@@ -117,7 +119,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
         <div className="mt-4 glass-card p-4 flex items-center justify-between">
           <div>
             <span className="text-[10px] uppercase font-bold text-slate-400 block">
-              Instalat acum
+              {t.installedNow}
             </span>
             <span className="text-base font-extrabold font-mono-num text-slate-300">
               v{APP_VERSION}
@@ -128,7 +130,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
 
           <div className="text-right">
             <span className="text-[10px] uppercase font-bold text-slate-400 block">
-              Versiune nouă
+              {t.newVersion}
             </span>
             <span className="text-base font-extrabold font-mono-num text-[#2686F3]">
               v{updateInfo.latestVersion}
@@ -141,7 +143,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
           {stage === 'ready' && (
             <div className="flex flex-col gap-3">
               <p className="text-xs text-slate-300 leading-relaxed">
-                Există o versiune nouă disponibilă. Actualizarea se face automat în aplicație, iar datele și orele tale rămân intacte.
+                {t.updateReadyDesc}
               </p>
               <div className="grid grid-cols-2 gap-2.5">
                 <button
@@ -149,7 +151,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
                   onClick={onClose}
                   className="glass-pill py-3 text-xs font-bold text-slate-300 hover:text-white active:scale-95 transition-all border border-white/15"
                 >
-                  Mai târziu
+                  {t.laterBtn}
                 </button>
                 <button
                   type="button"
@@ -157,7 +159,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
                   className="neo-button py-3 text-xs font-extrabold text-white flex items-center justify-center gap-1.5"
                 >
                   <Download size={16} />
-                  <span>Actualizează</span>
+                  <span>{t.updateNowBtn}</span>
                 </button>
               </div>
             </div>
@@ -166,7 +168,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
           {stage === 'downloading' && (
             <div className="flex flex-col gap-2.5 py-2">
               <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-white">Se descarcă actualizarea...</span>
+                <span className="text-white">{t.downloadingUpdate}</span>
                 <span className="font-mono-num text-[#79BEEE]">{progress}%</span>
               </div>
               <div className="w-full h-3 rounded-full bg-white/10 overflow-hidden border border-white/10">
@@ -176,7 +178,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
                 />
               </div>
               <span className="text-[11px] text-slate-400 text-center">
-                Nu închide aplicația până la finalizare
+                {t.doNotCloseApp}
               </span>
             </div>
           )}
@@ -186,7 +188,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
               <div className="glass-card p-3 border border-amber-500/40 flex items-start gap-2.5">
                 <ShieldCheck size={20} className="text-amber-400 flex-shrink-0 mt-0.5" />
                 <div className="text-xs text-slate-200 leading-relaxed">
-                  Activează permisiunea <strong>„Permite din această sursă”</strong> în fereastra de setări Android, apoi apasă butonul de mai jos pentru a finaliza instalarea.
+                  {t.permissionPromptPrefix} <strong>{t.permissionPromptBold}</strong> {t.permissionPromptSuffix}
                 </div>
               </div>
               <button
@@ -195,7 +197,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
                 className="neo-button w-full py-3.5 text-sm font-extrabold text-white flex items-center justify-center gap-2"
               >
                 <CheckCircle2 size={18} />
-                <span>Continuă instalarea</span>
+                <span>{t.continueInstallBtn}</span>
               </button>
             </div>
           )}
@@ -204,10 +206,10 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
             <div className="flex flex-col items-center gap-2 py-3 text-center">
               <CheckCircle2 size={32} className="text-emerald-400" />
               <div className="text-sm font-bold text-white">
-                Instalator pornit!
+                {t.installerStartedTitle}
               </div>
               <p className="text-xs text-slate-400">
-                Confirmă instalarea în fereastra sistemului Android.
+                {t.installerStartedDesc}
               </p>
             </div>
           )}
@@ -223,7 +225,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updateInfo, onClose })
                 onClick={handleStartUpdate}
                 className="neo-button w-full py-3 text-sm font-extrabold text-white"
               >
-                Reîncearcă
+                {t.retryBtn}
               </button>
             </div>
           )}

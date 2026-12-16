@@ -26,7 +26,7 @@ export const NavBar: React.FC<NavBarProps> = ({
   onShiftStarted,
   onShiftStopped,
 }) => {
-  const { activeShift, elapsedMs, startShift, stopShift } = useWork();
+  const { activeShift, elapsedMs, startShift, stopShift, t } = useWork();
   const [rippleKey, setRippleKey] = useState<number>(0);
   const [lastAction, setLastAction] = useState<'start' | 'stop' | null>(null);
 
@@ -70,7 +70,7 @@ export const NavBar: React.FC<NavBarProps> = ({
           <span className="font-mono-num text-xs font-bold text-rose-200 tracking-wider">
             {time.hours}:{time.minutes}:{time.seconds}
           </span>
-          <span className="text-[10px] uppercase font-bold text-rose-300/80">În tură</span>
+          <span className="text-[10px] uppercase font-bold text-rose-300/80">{t.inShift}</span>
         </div>
       )}
 
@@ -80,10 +80,10 @@ export const NavBar: React.FC<NavBarProps> = ({
           type="button"
           onClick={() => setActiveTab('dashboard')}
           className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
-          aria-label="Pagina 1: Sumar și Grafic"
+          aria-label={t.navSummary}
         >
           <BarChart3 size={20} strokeWidth={activeTab === 'dashboard' ? 2.5 : 2} />
-          <span>Sumar</span>
+          <span>{t.navSummary}</span>
         </button>
 
         {/* Central Tactile Dial: Start / Stop Tură */}
@@ -117,16 +117,16 @@ export const NavBar: React.FC<NavBarProps> = ({
           >
             {isRunning ? (
               <div className="shift-dial-inner-running">
-                <Square size={22} fill="white" strokeWidth={0} />
+                <Square size={20} fill="currentColor" strokeWidth={0} />
                 <span style={{ fontSize: '9px', fontWeight: 800, marginTop: '2px', letterSpacing: '0.5px' }}>
-                  STOP
+                  {t.stop}
                 </span>
               </div>
             ) : (
               <div className="shift-dial-inner-idle">
-                <Play size={24} fill="white" strokeWidth={0} style={{ marginLeft: '3px' }} />
+                <Play size={22} fill="currentColor" strokeWidth={0} style={{ marginLeft: '3px' }} />
                 <span style={{ fontSize: '9px', fontWeight: 800, marginTop: '1px', letterSpacing: '0.5px' }}>
-                  START
+                  {t.start}
                 </span>
               </div>
             )}
@@ -138,10 +138,10 @@ export const NavBar: React.FC<NavBarProps> = ({
           type="button"
           onClick={() => setActiveTab('calendar')}
           className={`nav-item ${activeTab === 'calendar' ? 'active' : ''}`}
-          aria-label="Pagina 2: Calendar și Tarif"
+          aria-label={t.navCalendar}
         >
           <Calendar size={20} strokeWidth={activeTab === 'calendar' ? 2.5 : 2} />
-          <span>Calendar</span>
+          <span>{t.navCalendar}</span>
         </button>
       </nav>
     </>

@@ -20,7 +20,7 @@ interface DayEditModalProps {
 }
 
 export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) => {
-  const { workLogs, addManualSession, setDayLeave, deleteSession, clearDayLog, hourlyRate } =
+  const { workLogs, addManualSession, setDayLeave, deleteSession, clearDayLog, hourlyRate, t } =
     useWork();
 
   const [entryTime, setEntryTime] = useState<string>('08:00');
@@ -56,24 +56,19 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
 
   if (!dateKey) return null;
 
-  // Format date readable in Romanian
+  // Format date readable in current language
   const [y, m, d] = dateKey.split('-').map(Number);
   const dateObj = new Date(y, m - 1, d);
-  const dayNames = ['Duminică', 'Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă'];
-  const monthNames = [
-    'Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie',
-    'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'
-  ];
-  const dateFormatted = `${dayNames[dateObj.getDay()]}, ${d} ${monthNames[m - 1]} ${y}`;
+  const dateFormatted = `${t.weekDaysFullSunFirst[dateObj.getDay()]}, ${d} ${t.monthNames[m - 1]} ${y}`;
 
   const handleSaveEntryExit = () => {
     if (calculatedMinutes <= 0) return;
-    addManualSession(dateKey, calculatedMinutes, 'Pontaj manual', startTs, endTs);
+    addManualSession(dateKey, calculatedMinutes, t.manualLogNote, startTs, endTs);
     onClose();
   };
 
   const handleClear = () => {
-    if (confirm(`Sigur vrei să ștergi toate orele înregistrate pentru ${dateFormatted}?`)) {
+    if (confirm(`${t.confirmClearDay} ${dateFormatted}?`)) {
       clearDayLog(dateKey);
       onClose();
     }
@@ -90,7 +85,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
             </div>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                Editare Pontaj Zi
+                {t.editDayTitle}
               </span>
               <h3 className="text-base font-bold text-white capitalize">{dateFormatted}</h3>
             </div>
@@ -105,10 +100,10 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
         </div>
 
         {/* Current Day Stats Banner */}
-        <div className="mt-4 glass-card p-3.5 flex items-center justify-between border border-sky-400/20 bg-sky-950/30">
+        <div className="mt-4 neu-etched rounded-2xl p-3.5 flex items-center justify-between">
           <div>
             <span className="text-[10px] uppercase font-semibold text-slate-400 block">
-              Total Pontat în această zi
+              {t.totalLoggedDay}
             </span>
             <span className="text-xl font-extrabold text-sky-300 font-mono-num">
               {formatMinutesToHM(currentTotalMinutes)}
@@ -116,7 +111,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
           </div>
           <div className="text-right">
             <span className="text-[10px] uppercase font-semibold text-slate-400 block">
-              Valoare în bani
+              {t.moneyValue}
             </span>
             <span className="text-sm font-bold text-emerald-400 font-mono-num">
               {formatMoney((currentTotalMinutes / 60) * hourlyRate)}
@@ -127,12 +122,12 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
         {/* Ora de intrare & Ora de iesire */}
         <div className="mt-4 flex flex-col gap-3">
           <label className="text-xs font-bold text-slate-300 block">
-            Introdu intervalul lucrat (intrare - ieșire):
+            {t.enterIntervalLabel}
           </label>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-semibold text-slate-400">Ora de intrare</span>
+              <span className="text-[11px] font-semibold text-slate-400">{t.entryTimeLabel}</span>
               <input
                 type="time"
                 value={entryTime}
@@ -141,7 +136,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
               />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-semibold text-slate-400">Ora de ieșire</span>
+              <span className="text-[11px] font-semibold text-slate-400">{t.exitTimeLabel}</span>
               <input
                 type="time"
                 value={exitTime}
@@ -155,7 +150,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
           <div className="glass-pill px-3.5 py-2 flex items-center justify-between text-xs border border-[#2686F3]/30">
             <span className="flex items-center gap-1.5 font-semibold text-slate-300">
               <Clock size={14} className="text-[#2686F3]" />
-              Calcul automat:
+              {t.autoCalcLabel}
             </span>
             <div className="flex items-center gap-2.5 font-mono-num font-extrabold">
               <span className="text-[#2686F3]">{formatMinutesToHM(calculatedMinutes)}</span>
@@ -173,7 +168,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
             className="neo-button w-full py-3.5 font-bold text-sm text-white shadow-lg flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <Check size={18} />
-            Salvează Orele Zilei
+            {t.saveDayHours}
           </button>
 
           {/* Leave / Concediu Section (Blue font) */}
@@ -181,11 +176,11 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-[#2686F3] flex items-center gap-1.5">
                 <Palmtree size={14} />
-                Zile de Concediu (CO)
+                {t.leaveSectionTitle}
               </span>
               {dayLog?.isLeave && (
                 <span className="text-[10px] font-bold bg-[#2686F3]/15 text-[#2686F3] border border-[#2686F3]/35 px-2 py-0.5 rounded-full">
-                  Marcat ca Concediu
+                  {t.markedAsLeave}
                 </span>
               )}
             </div>
@@ -199,7 +194,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
                   }}
                   className="w-full glass-pill px-3 py-2.5 text-xs font-bold text-[#2686F3] hover:bg-[#2686F3]/15 transition-all border border-[#2686F3]/35"
                 >
-                  Marchează ca Zi de Concediu (CO)
+                  {t.markAsLeaveBtn}
                 </button>
               ) : (
                 <button
@@ -210,7 +205,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
                   }}
                   className="w-full glass-pill px-3 py-2 text-xs font-bold text-rose-400 hover:bg-rose-500/15 transition-all border border-rose-400/30"
                 >
-                  Anulează statutul de Concediu
+                  {t.cancelLeaveBtn}
                 </button>
               )}
             </div>
@@ -222,7 +217,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
           <div className="mt-5 border-t border-white/10 pt-3">
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Înregistrări individuale ({dayLog.sessions.length})
+                {t.individualLogs} ({dayLog.sessions.length})
               </span>
               <button
                 type="button"
@@ -230,7 +225,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
                 className="text-[11px] font-bold text-rose-400 hover:text-rose-300 flex items-center gap-1"
               >
                 <Trash2 size={13} />
-                Șterge ziua
+                {t.clearDay}
               </button>
             </div>
 
@@ -242,7 +237,7 @@ export const DayEditModal: React.FC<DayEditModalProps> = ({ dateKey, onClose }) 
                 >
                   <div className="flex flex-col">
                     <span className="font-semibold text-slate-200">
-                      {session.note || (session.manual ? 'Pontaj manual' : 'Tură cronometrată')}
+                      {session.note || (session.manual ? t.manualLogNote : t.timedShiftNote)}
                     </span>
                     <span className="text-[10px] text-slate-400 font-mono-num">
                       {formatTimeOnly(session.start)} - {formatTimeOnly(session.end)}

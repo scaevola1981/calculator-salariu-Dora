@@ -26,28 +26,33 @@
   --accent-amber: #f59e0b;
   --accent-rose: #f43f5e;
   
-  /* Neo shadows (accentuated 3D depth) */
-  --neo-shadow-raised: 
-    0 18px 38px -6px rgba(108, 108, 240, 0.35),
-    0 8px 18px -2px rgba(0, 0, 0, 0.75),
-    inset 0 2px 2px rgba(255, 255, 255, 0.28),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.55);
+  /* Flat / Extruded Neumorphic Shadows (exact neumorphism.io raised style) */
+  --surface-dark: #1c1c1c;
+  --surface-light: #e0e0e0;
+
+  --neo-shadow-raised:
+    10px 10px 18px #0d0d0d,
+    -10px -10px 18px #2b2b2b;
 
   --neo-shadow-inset:
-    inset 0 3px 6px rgba(0, 0, 0, 0.5),
-    inset 0 1px 2px rgba(0, 0, 0, 0.7),
-    0 1px 0 rgba(255, 255, 255, 0.1);
+    inset 5px 5px 9px #0d0d0d,
+    inset -5px -5px 9px #2b2b2b;
+
+  --neo-shadow-etched:
+    6px 6px 12px #0d0d0d,
+    -6px -6px 12px #2b2b2b;
+
+  --neo-shadow-tile:
+    4px 4px 8px #0d0d0d,
+    -4px -4px 8px #2b2b2b;
 
   --neo-btn-raised:
-    0 8px 20px -3px rgba(0, 0, 0, 0.45),
-    0 2px 6px rgba(0, 0, 0, 0.3),
-    inset 0 1px 1px rgba(255, 255, 255, 0.35),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.4);
+    5px 5px 12px rgba(0, 0, 0, 0.45),
+    -4px -4px 10px rgba(255, 255, 255, 0.08);
 
   --neo-btn-pressed:
-    0 2px 4px rgba(0, 0, 0, 0.3),
-    inset 0 3px 7px rgba(0, 0, 0, 0.65),
-    inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    inset 4px 4px 8px rgba(0, 0, 0, 0.45),
+    inset -4px -4px 8px rgba(255, 255, 255, 0.14);
 }
 
 * {
@@ -56,11 +61,12 @@
   user-select: none;
 }
 
+html,
 body {
   margin: 0;
   padding: 0;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: #000000;
+  background-color: var(--surface-dark);
   background-image: none;
   color: #ffffff;
   min-height: 100vh;
@@ -82,30 +88,55 @@ body {
   background: transparent;
 }
 
-/* Glass Card */
+/* Carved-in / Debossed Neumorphic Surfaces (Dark Mode) */
 .glass-card {
-  background: var(--glass-surface);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  border-top: 1px solid var(--glass-border-light);
-  border-radius: 22px;
+  background: var(--surface-dark);
+  border: none;
+  border-radius: 32px;
   box-shadow: var(--neo-shadow-raised);
 }
 
 .glass-pill {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface-dark);
+  border: none;
   border-radius: 9999px;
+  box-shadow: var(--neo-shadow-etched);
+}
+
+.neu-etched {
+  background: var(--surface-dark);
+  border: none;
+  box-shadow: var(--neo-shadow-etched);
+}
+
+.neu-inset-well {
+  background: var(--surface-dark);
+  border: none;
+  box-shadow: var(--neo-shadow-inset);
+}
+
+.neu-tile {
+  background: var(--surface-dark);
+  border: none;
+  box-shadow: var(--neo-shadow-tile);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+.neu-tile:active {
+  transform: scale(0.96);
+  box-shadow: var(--neo-shadow-inset);
+}
+
+.neu-icon-box {
+  background: var(--surface-dark);
+  border: none;
+  box-shadow: var(--neo-shadow-tile);
 }
 
 /* Neo-skeuomorphic tactile button (#2686F3) */
 .neo-button {
   background: linear-gradient(180deg, #2686F3 0%, #1a6dd1 100%);
-  border: 1px solid rgba(121, 190, 238, 0.35);
-  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  border: none;
   box-shadow: var(--neo-btn-raised);
   border-radius: 16px;
   transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
@@ -120,7 +151,6 @@ body {
 .neo-button:active {
   transform: scale(0.97);
   box-shadow: var(--neo-btn-pressed);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* Central Shift Toggle Switch / Button (Skeuomorphic Luxury Dial) */
@@ -132,98 +162,79 @@ body {
 }
 
 .shift-dial-outer {
-  width: 58px;
-  height: 58px;
+  width: 64px;
+  height: 64px;
+  margin-top: -10px;
+  margin-bottom: -10px;
   border-radius: 50%;
-  padding: 3px;
-  background: linear-gradient(145deg, #2a3d66, #0e172a);
-  box-shadow: 
-    0 10px 24px -4px rgba(0, 0, 0, 0.65),
-    0 3px 8px rgba(0, 0, 0, 0.4),
-    inset 0 1px 2px rgba(255, 255, 255, 0.4),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.6);
+  padding: 0;
+  background: var(--surface-dark);
+  box-shadow:
+    7px 7px 14px #0d0d0d,
+    -7px -7px 14px #2b2b2b;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
 }
 
 .shift-dial-outer:active {
-  transform: scale(0.92);
+  transform: scale(0.95);
+  box-shadow:
+    inset 5px 5px 10px #0d0d0d,
+    inset -5px -5px 10px #2b2b2b;
 }
 
 .shift-dial-inner-idle {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #79BEEE 0%, #2686F3 55%, #165bb0 100%);
-  box-shadow: 
-    inset 0 2px 4px rgba(255, 255, 255, 0.5),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.5),
-    0 0 18px rgba(38, 134, 243, 0.55);
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: white;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: #2686F3;
+  border: none;
 }
 
 .shift-dial-inner-running {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #f43f5e 0%, #be123c 70%, #881337 100%);
-  box-shadow: 
-    inset 0 2px 4px rgba(255, 255, 255, 0.45),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.5),
-    0 0 22px rgba(244, 63, 94, 0.6);
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: white;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  color: #f43f5e;
+  border: none;
   animation: pulseGlow 2s infinite ease-in-out;
 }
 
 @keyframes pulseGlow {
   0%, 100% {
-    box-shadow: 
-      inset 0 2px 4px rgba(255, 255, 255, 0.45),
-      inset 0 -3px 6px rgba(0, 0, 0, 0.5),
-      0 0 16px rgba(244, 63, 94, 0.45);
+    box-shadow: inset 0 0 0 2px rgba(244, 63, 94, 0.35);
   }
   50% {
-    box-shadow: 
-      inset 0 2px 4px rgba(255, 255, 255, 0.55),
-      inset 0 -3px 6px rgba(0, 0, 0, 0.5),
-      0 0 26px rgba(244, 63, 94, 0.85);
+    box-shadow: inset 0 0 0 2.5px rgba(244, 63, 94, 0.85);
   }
 }
 
-/* Floating Bottom Tab Bar */
+/* Floating Bottom Tab Bar (Debossed Neumorphic Dock) */
 .bottom-floating-nav {
   position: fixed;
   bottom: max(16px, calc(var(--safe-bottom) + 12px));
-  left: 18px;
-  right: 18px;
-  max-width: 480px;
+  left: 16px;
+  right: 16px;
+  max-width: 388px;
   margin: 0 auto;
-  height: 70px;
-  background: rgba(108, 108, 240, 0.24);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(138, 132, 226, 0.35);
-  border-top: 1px solid rgba(132, 175, 230, 0.45);
-  border-radius: 36px;
-  box-shadow: 
-    0 20px 40px -10px rgba(0, 0, 0, 0.7),
-    0 8px 16px -4px rgba(0, 0, 0, 0.4),
-    inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  height: 66px;
+  background: var(--surface-dark);
+  border: none;
+  border-radius: 9999px;
+  box-shadow: var(--neo-shadow-raised);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -238,21 +249,23 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  width: 86px;
-  padding: 6px 8px;
-  border-radius: 20px;
+  gap: 2px;
+  min-width: 88px;
+  padding: 6px 14px;
+  border-radius: 9999px;
   color: #84AFE6;
   font-size: 11px;
-  font-weight: 600;
-  transition: all 0.2s ease;
+  font-weight: 700;
+  transition: all 0.18s cubic-bezier(0.2, 0, 0, 1);
   cursor: pointer;
 }
 
 .nav-item.active {
-  color: #ffffff;
-  background: #2686F3;
-  box-shadow: 0 4px 12px rgba(38, 134, 243, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  color: #79BEEE;
+  background: var(--surface-dark);
+  box-shadow:
+    5px 5px 10px #0d0d0d,
+    -5px -5px 10px #2b2b2b;
 }
 
 .nav-item:active {
@@ -261,9 +274,8 @@ body {
 
 /* Tactile Inset Input Card */
 .neo-input-inset {
-  background: rgba(10, 16, 28, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--surface-dark);
+  border: none;
   box-shadow: var(--neo-shadow-inset);
   border-radius: 16px;
   color: #f8fafc;
@@ -272,12 +284,11 @@ body {
   font-size: 18px;
   font-weight: 700;
   outline: none;
-  transition: border-color 0.2s;
+  transition: box-shadow 0.2s;
 }
 
 .neo-input-inset:focus {
-  border-color: rgba(56, 189, 248, 0.5);
-  box-shadow: var(--neo-shadow-inset), 0 0 12px rgba(56, 189, 248, 0.2);
+  box-shadow: var(--neo-shadow-inset), 0 0 12px rgba(56, 189, 248, 0.25);
 }
 
 /* Modal Backdrop */
@@ -297,13 +308,10 @@ body {
 .modal-content {
   width: 100%;
   max-width: 480px;
-  background: rgba(20, 29, 50, 0.94);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--surface-dark);
+  border: none;
   border-radius: 28px 28px 0 0;
-  box-shadow: 0 -15px 40px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--neo-shadow-raised);
   padding: 24px 20px calc(var(--safe-bottom) + 24px) 20px;
   animation: slideUp 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
   max-height: 90vh;
@@ -350,64 +358,97 @@ body {
 /* =====================================================
    LIGHT / WHITE THEME (#FFFFFF bg, #6C6CF0 cards, #2686F3 buttons)
    ===================================================== */
+html.theme-light,
 html.theme-light body {
-  background-color: #ffffff;
+  background-color: var(--surface-light);
   background-image: none;
   color: #1e1b4b;
 }
 
 html.theme-light .glass-card {
-  background: rgba(108, 108, 240, 0.16);
-  border: 1px solid rgba(108, 108, 240, 0.34);
-  border-top: 1px solid rgba(255, 255, 255, 0.95);
+  background: var(--surface-light);
+  border: none;
   box-shadow:
-    0 20px 40px -8px rgba(108, 108, 240, 0.36),
-    0 8px 18px -4px rgba(30, 27, 75, 0.18),
-    inset 0 2px 2px rgba(255, 255, 255, 0.95),
-    inset 0 -2px 5px rgba(108, 108, 240, 0.14);
+    12px 12px 20px #b8b8b8,
+    -12px -12px 20px #ffffff;
 }
 
 html.theme-light .glass-pill {
-  background: rgba(108, 108, 240, 0.12);
-  border-color: rgba(108, 108, 240, 0.24);
+  background: var(--surface-light);
+  border: none;
+  box-shadow:
+    6px 6px 12px #b8b8b8,
+    -6px -6px 12px #ffffff;
+}
+
+html.theme-light .neu-etched {
+  background: var(--surface-light);
+  border: none;
+  box-shadow:
+    6px 6px 12px #b8b8b8,
+    -6px -6px 12px #ffffff;
+}
+
+html.theme-light .neu-inset-well {
+  background: var(--surface-light);
+  border: none;
+  box-shadow:
+    inset 5px 5px 9px #b8b8b8,
+    inset -5px -5px 9px #ffffff;
+}
+
+html.theme-light .neu-tile {
+  background: var(--surface-light);
+  border: none;
+  box-shadow:
+    4px 4px 8px #b8b8b8,
+    -4px -4px 8px #ffffff;
+}
+
+html.theme-light .neu-tile:active {
+  box-shadow:
+    inset 4px 4px 8px #b8b8b8,
+    inset -4px -4px 8px #ffffff;
+}
+
+html.theme-light .neu-icon-box {
+  background: var(--surface-light);
+  border: none;
+  box-shadow:
+    4px 4px 8px #b8b8b8,
+    -4px -4px 8px #ffffff;
 }
 
 html.theme-light .neo-button {
   background: linear-gradient(180deg, #2686F3 0%, #1a6dd1 100%);
-  border: 1px solid rgba(38, 134, 243, 0.35);
-  border-top: 1px solid rgba(255, 255, 255, 0.45);
+  border: none;
   box-shadow:
-    0 6px 14px -3px rgba(38, 134, 243, 0.35),
-    0 2px 4px rgba(38, 134, 243, 0.2),
-    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    5px 5px 12px #b8b8b8,
+    -4px -4px 10px #ffffff;
   color: #ffffff;
 }
 
 html.theme-light .neo-button:active {
   box-shadow:
-    0 2px 4px rgba(38, 134, 243, 0.25),
-    inset 0 2px 5px rgba(0, 0, 0, 0.25);
+    inset 4px 4px 8px rgba(15, 23, 42, 0.35),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.25);
 }
 
 html.theme-light .neo-input-inset {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(108, 108, 240, 0.25);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.9);
+  background: var(--surface-light);
+  border: none;
   box-shadow:
-    inset 0 2px 6px rgba(108, 108, 240, 0.15),
-    inset 0 1px 2px rgba(108, 108, 240, 0.1),
-    0 1px 0 #ffffff;
+    inset 6px 6px 10px #b8b8b8,
+    inset -6px -6px 10px #ffffff;
   color: #1e1b4b;
 }
 
 html.theme-light .bottom-floating-nav {
-  background: rgba(108, 108, 240, 0.2);
-  border: 1px solid rgba(108, 108, 240, 0.3);
-  border-top: 1px solid rgba(255, 255, 255, 0.9);
+  background: var(--surface-light);
+  border: none;
   box-shadow:
-    0 18px 36px -10px rgba(108, 108, 240, 0.28),
-    0 6px 14px -4px rgba(108, 108, 240, 0.14),
-    inset 0 1px 1px #ffffff;
+    10px 10px 20px #b8b8b8,
+    -10px -10px 20px #ffffff;
 }
 
 html.theme-light .nav-item {
@@ -415,16 +456,24 @@ html.theme-light .nav-item {
 }
 
 html.theme-light .nav-item.active {
-  color: #ffffff;
-  background: #2686F3;
+  color: #2686F3 !important;
+  background: var(--surface-light);
+  box-shadow:
+    5px 5px 10px #b8b8b8,
+    -5px -5px 10px #ffffff;
 }
 
 html.theme-light .shift-dial-outer {
-  background: linear-gradient(145deg, #ffffff, #84AFE6);
+  background: var(--surface-light);
   box-shadow:
-    0 10px 22px -4px rgba(38, 134, 243, 0.35),
-    0 3px 8px rgba(108, 108, 240, 0.2),
-    inset 0 1px 2px #ffffff;
+    7px 7px 14px #b8b8b8,
+    -7px -7px 14px #ffffff;
+}
+
+html.theme-light .shift-dial-outer:active {
+  box-shadow:
+    inset 5px 5px 10px #b8b8b8,
+    inset -5px -5px 10px #ffffff;
 }
 
 html.theme-light .modal-backdrop {
@@ -442,12 +491,9 @@ html.theme-light .text-white {
   color: #1e1b4b;
 }
 
-html.theme-light .shift-dial-inner-idle .text-white,
-html.theme-light .shift-dial-inner-running .text-white,
 html.theme-light .neo-button.text-white,
 html.theme-light .calendar-day-worked .text-white,
 html.theme-light .calendar-day-leave .text-white,
-html.theme-light .nav-item.active,
 html.theme-light .bg-sky-500\/20 {
   color: #ffffff !important;
 }

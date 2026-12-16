@@ -12,7 +12,10 @@ import {
   saveUserName,
   loadOnboarded,
   saveOnboarded,
+  loadLanguage,
+  saveLanguage,
 } from '../utils/storage';
+import { Language, Translations, TRANSLATIONS } from '../utils/i18n';
 import {
   formatDateKey,
   getMonthKey,
@@ -21,6 +24,7 @@ import {
 import { triggerHaptic } from '../utils/haptics';
 import { checkForAppUpdate, UpdateInfo } from '../utils/updater';
 import { startShiftNotification, stopShiftNotification } from '../utils/shiftNotification';
+import { updateWebIconAndLang, setNativeAppIcon } from '../utils/appIcon';
 
 interface DailyBarData {
   day: number;
@@ -49,7 +53,7 @@ interface WorkContextType {
   addManualSession: (dateKey: string, durationMinutes: number, note?: string, startTs?: number, endTs?: number) => void;
   deleteSession: (dateKey: string, sessionId: string) => void;
   clearDayLog: (dateKey: string) => void;
-  importBackup: (data: { userName?: string; hourlyRate?: number; workLogs?: WorkLogs }) => void;
+  importBackup: (data: { userName?: string; hourlyRate?: number; workLogs?: WorkLogs; language?: Language }) => void;
   // Computed stats for selected month
   totalMinutesMonth: number;
   totalMoneyMonth: number;
@@ -58,6 +62,10 @@ interface WorkContextType {
   // Theme
   theme: 'dark' | 'light';
   toggleTheme: () => void;
+  // Language
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  t: Translations;
   // User & Onboarding
   userName: string;
   setUserName: (name: string) => void;
@@ -85,6 +93,23 @@ export const WorkProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [selectedMonth, setSelectedMonth] = useState<MonthViewType>('current');
   const [userName, setUserNameState] = useState<string>(() => loadUserName());
   const [isOnboarded, setIsOnboarded] = useState<boolean>(() => loadOnboarded());
+  const [language, setLanguageState] = useState<Language>(() => loadLanguage());
+  const t = useMemo(() => TRANSLATIONS[language], [language]);
+
+  const setLanguage = useCallback((lang: Language) => {
+    setLanguageState((prev) => {
+      if (prev !== lang) {
+        setNativeAppIcon(lang);
+      }
+      return lang;
+    });
+    saveLanguage(lang);
+    triggerHaptic('light');
+  }, []);
+
+  useEffect(() => {
+    updateWebIconAndLang(language);
+  }, [language]);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState<boolean>(false);
   const [updatePromptOpen, setUpdatePromptOpen] = useState<boolean>(false);
@@ -495,12 +520,15 @@ export const WorkProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Import backup JSON safely
   const importBackup = useCallback(
-    (data: { userName?: string; hourlyRate?: number; workLogs?: WorkLogs }) => {
+    (data: { userName?: string; hourlyRate?: number; workLogs?: WorkLogs; language?: Language }) => {
       if (typeof data.userName === 'string') {
         setUserName(data.userName);
       }
       if (typeof data.hourlyRate === 'number' && !isNaN(data.hourlyRate) && data.hourlyRate >= 0) {
         setHourlyRate(data.hourlyRate);
+      }
+      if (data.language === 'ro' || data.language === 'en' || data.language === 'fil') {
+        setLanguage(data.language);
       }
       if (data.workLogs && typeof data.workLogs === 'object') {
         const { cleaned } = cleanOldLogs(data.workLogs);
@@ -509,7 +537,7 @@ export const WorkProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       triggerHaptic('success');
     },
-    [setUserName, setHourlyRate]
+    [setUserName, setHourlyRate, setLanguage]
   );
 
   // Selected month date representation
@@ -537,7 +565,7 @@ export const WorkProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let daysWorked = 0;
     const bars: DailyBarData[] = [];
 
-    const weekDays = ['Dum', 'Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm'];
+    const weekDays = t.weekDaysShortSunFirst;
 
     for (let d = 1; d <= daysInMonth; d++) {
       const dayDate = new Date(year, month, d);
@@ -567,7 +595,7 @@ export const WorkProvider: React.FC<{ children: React.ReactNode }> = ({ children
       daysWorkedMonth: daysWorked,
       dailyBarsData: bars,
     };
-  }, [selectedMonthDate, workLogs]);
+  }, [selectedMonthDate, workLogs, t]);
 
   // Total money calculation: (totalMinutes / 60) * hourlyRate
   const totalMoneyMonth = useMemo(() => {
@@ -599,6 +627,9 @@ export const WorkProvider: React.FC<{ children: React.ReactNode }> = ({ children
     dailyBarsData,
     theme,
     toggleTheme,
+    language,
+    setLanguage,
+    t,
     userName,
     setUserName,
     isOnboarded,

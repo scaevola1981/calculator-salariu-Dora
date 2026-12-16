@@ -25,6 +25,7 @@ const AppContent: React.FC = () => {
     updateInfo,
     updatePromptOpen,
     dismissUpdatePrompt,
+    t,
   } = useWork();
 
   // Configure native Android status bar based on theme
@@ -33,10 +34,10 @@ const AppContent: React.FC = () => {
       try {
         if (theme === 'light') {
           await StatusBar.setStyle({ style: Style.Light });
-          await StatusBar.setBackgroundColor({ color: '#FFFFFF' });
+          await StatusBar.setBackgroundColor({ color: '#e0e0e0' });
         } else {
           await StatusBar.setStyle({ style: Style.Dark });
-          await StatusBar.setBackgroundColor({ color: '#000000' });
+          await StatusBar.setBackgroundColor({ color: '#1c1c1c' });
         }
       } catch (e) {
         // Ignored on web
@@ -103,10 +104,10 @@ const AppContent: React.FC = () => {
             </div>
             <div>
               <div className="text-xs font-extrabold text-white">
-                {userName ? `Spor la lucru, ${userName}!` : 'Tură pornită!'}
+                {userName ? `${t.shiftStartedUser} ${userName}!` : t.shiftStartedGeneric}
               </div>
               <div className="text-[11px] text-white/85">
-                Cronometrul a început să măsoare timpul.
+                {t.timerMeasuring}
               </div>
             </div>
           </div>
@@ -140,7 +141,7 @@ const AppContent: React.FC = () => {
             </div>
             <div>
               <div className="text-xs font-bold text-white">
-                {userName ? `Tură încheiată, ${userName}!` : 'Tură încheiată cu succes!'}
+                {userName ? `${t.shiftEndedUser} ${userName}!` : t.shiftEndedGeneric}
               </div>
               <div className="text-[11px] text-emerald-300 font-mono-num">
                 +{formatMinutesToHM(shiftFinishedToast.durationMinutes)} (

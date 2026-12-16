@@ -1,9 +1,17 @@
 import React, { useState } from 'react';
 import { useWork } from '../context/WorkContext';
 import { User, Coins, ArrowRight, Sparkles } from 'lucide-react';
+import { Language } from '../utils/i18n';
+import { getLogoSrc } from '../utils/appIcon';
+
+const LANG_OPTIONS: Array<{ code: Language; label: string }> = [
+  { code: 'ro', label: '🇷🇴 RO' },
+  { code: 'en', label: '🇬🇧 EN' },
+  { code: 'fil', label: '🇵🇭 FIL' },
+];
 
 export const OnboardingModal: React.FC = () => {
-  const { hourlyRate, completeOnboarding } = useWork();
+  const { hourlyRate, completeOnboarding, language, setLanguage, t } = useWork();
   const [name, setName] = useState<string>('');
   const [rate, setRate] = useState<string>(String(hourlyRate || 15));
   const [isExiting, setIsExiting] = useState<boolean>(false);
@@ -42,11 +50,29 @@ export const OnboardingModal: React.FC = () => {
       />
 
       <div className="w-full max-w-sm flex flex-col items-center relative z-10 animate-pop-spring">
+        {/* Language Switcher Pills */}
+        <div className="glass-pill p-1 flex items-center gap-1 border border-white/10 mb-4">
+          {LANG_OPTIONS.map((opt) => (
+            <button
+              key={opt.code}
+              type="button"
+              onClick={() => setLanguage(opt.code)}
+              className={`px-3 py-1 rounded-full text-xs font-extrabold transition-all ${
+                language === opt.code
+                  ? 'bg-[#2686F3] !text-white shadow-[0_2px_10px_rgba(38,134,243,0.45)]'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
         {/* Floating Squircle Logo */}
         <div className="mb-5 relative">
           <div className="absolute inset-0 rounded-3xl bg-[#2686F3]/30 blur-xl animate-pulse" />
           <img
-            src="/logo.png"
+            src={getLogoSrc(language)}
             alt="Logo Contor Ore"
             className="w-24 h-24 object-contain relative z-10 animate-float-logo drop-shadow-[0_12px_24px_rgba(38,134,243,0.4)]"
           />
@@ -56,13 +82,13 @@ export const OnboardingModal: React.FC = () => {
         <div className="text-center mb-6">
           <div className="inline-flex items-center gap-1.5 glass-pill px-3 py-1 mb-2 text-[11px] font-bold text-[#79BEEE]">
             <Sparkles size={13} />
-            <span>Configurare Inițială</span>
+            <span>{t.initialSetupBadge}</span>
           </div>
           <h1 className="text-2xl font-extrabold text-white tracking-tight">
-            Bine ai venit!
+            {t.welcomeTitle}
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Introdu numele și tariful tău pe oră pentru a începe pontajul.
+            {t.welcomeSubtitle}
           </p>
         </div>
 
@@ -72,13 +98,13 @@ export const OnboardingModal: React.FC = () => {
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
               <User size={14} className="text-[#79BEEE]" />
-              Numele tău
+              {t.yourNameLabel}
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="ex. Dora"
+              placeholder={t.namePlaceholder}
               className="neo-input-inset w-full text-base font-semibold py-3 px-4"
               autoComplete="name"
             />
@@ -88,7 +114,7 @@ export const OnboardingModal: React.FC = () => {
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
               <Coins size={14} className="text-[#79BEEE]" />
-              Tarif pe Oră (€/h)
+              {t.hourlyRateInputLabel}
             </label>
             <div className="relative">
               <input
@@ -112,7 +138,7 @@ export const OnboardingModal: React.FC = () => {
             type="submit"
             className="neo-button w-full py-3.5 mt-1 text-sm font-extrabold text-white flex items-center justify-center gap-2 shadow-lg"
           >
-            <span>Începe Pontajul</span>
+            <span>{t.startTrackingBtn}</span>
             <ArrowRight size={18} />
           </button>
         </form>

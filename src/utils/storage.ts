@@ -1,5 +1,6 @@
 import { WorkLogs, ActiveShift } from '../types';
 import { getActiveMonthKeys } from './timeFormat';
+import { Language } from './i18n';
 
 const STORAGE_KEYS = {
   HOURLY_RATE: 'dora_hourly_rate',
@@ -7,6 +8,7 @@ const STORAGE_KEYS = {
   ACTIVE_SHIFT: 'dora_active_shift',
   USER_NAME: 'dora_user_name',
   ONBOARDED: 'dora_onboarded',
+  LANGUAGE: 'dora_language',
 };
 
 /**
@@ -149,6 +151,26 @@ export function loadOnboarded(): boolean {
 export function saveOnboarded(val: boolean): void {
   try {
     localStorage.setItem(STORAGE_KEYS.ONBOARDED, val ? 'true' : 'false');
+  } catch {
+    // ignore
+  }
+}
+
+export function loadLanguage(): Language {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.LANGUAGE);
+    if (saved === 'en' || saved === 'fil' || saved === 'ro') {
+      return saved;
+    }
+    return 'ro';
+  } catch {
+    return 'ro';
+  }
+}
+
+export function saveLanguage(lang: Language): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.LANGUAGE, lang);
   } catch {
     // ignore
   }

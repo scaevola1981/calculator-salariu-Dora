@@ -5,17 +5,16 @@ import {
   formatMinutesToDecimal,
   formatMoney,
   formatElapsedMs,
-  getMonthDisplayName,
-  MONTH_NAMES_SHORT_RO,
 } from '../utils/timeFormat';
 import {
   Clock,
   Coins,
-  TrendingUp,
   CalendarCheck,
   Sun,
   Moon,
 } from 'lucide-react';
+import { getLogoSrc } from '../utils/appIcon';
+import { LanguageDropdown } from './LanguageDropdown';
 
 export const Dashboard: React.FC = () => {
   const {
@@ -31,6 +30,8 @@ export const Dashboard: React.FC = () => {
     dailyBarsData,
     theme,
     toggleTheme,
+    language,
+    t,
   } = useWork();
 
   const [selectedBarIndex, setSelectedBarIndex] = useState<number | null>(null);
@@ -42,7 +43,7 @@ export const Dashboard: React.FC = () => {
 
   const currentYear = selectedMonthDate.getFullYear();
   const currentMonthIdx = selectedMonthDate.getMonth();
-  const monthName = getMonthDisplayName(currentYear, currentMonthIdx);
+  const monthName = `${t.monthNames[currentMonthIdx]} ${currentYear}`;
 
   // Highest daily hours for chart scaling
   const maxDailyMinutes = Math.max(480, ...dailyBarsData.map((b) => b.minutes)); // at least 8h scale
@@ -53,58 +54,28 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-4 pb-28">
-      {/* Top Header & Month Selector */}
+      {/* Top Header & Controls */}
       <div className="flex items-center justify-between pt-1">
-        <div className="flex items-center">
+        <div className="w-10 h-10 rounded-2xl neu-icon-box p-1 flex items-center justify-center flex-shrink-0">
           <img
-            src="/logo.png"
+            src={getLogoSrc(language)}
             alt="Logo Contor Ore Dora"
-            className="w-10 h-10 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] object-contain flex-shrink-0"
+            className="w-8 h-8 object-contain"
           />
         </div>
 
-        {/* Header Right Controls: Month Selector + Theme Toggle */}
+        {/* Header Right Controls: Language + Theme Toggle */}
         <div className="flex items-center gap-2 flex-shrink-0">
-          {/* Discreet Selector: Luna Curentă / Luna Precedentă */}
-          <div className="glass-pill p-1 flex items-center gap-1 border border-white/10">
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedMonth('previous');
-                setSelectedBarIndex(null);
-              }}
-              className={`px-2 py-1 text-[11px] font-bold rounded-full transition-all ${
-                selectedMonth === 'previous'
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Precedentă
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedMonth('current');
-                setSelectedBarIndex(null);
-              }}
-              className={`px-2 py-1 text-[11px] font-bold rounded-full transition-all ${
-                selectedMonth === 'current'
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30 shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Curentă
-            </button>
-          </div>
+          <LanguageDropdown />
 
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Schimbă la tema albă' : 'Schimbă la tema întunecată'}
             title={theme === 'dark' ? 'Temă Albă' : 'Temă Întunecată'}
-            className="glass-pill w-9 h-9 flex items-center justify-center border border-white/10 text-amber-300 hover:scale-105 active:scale-95 transition-all"
+            className="glass-pill w-10 h-10 flex items-center justify-center text-amber-300 hover:scale-105 active:scale-95 transition-all"
           >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} className="text-sky-600" />}
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} className="text-sky-600" />}
           </button>
         </div>
       </div>
@@ -120,11 +91,11 @@ export const Dashboard: React.FC = () => {
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
               </span>
               <span className="text-xs font-bold uppercase tracking-wider text-rose-300">
-                Tură activă în derulare
+                {t.activeShiftTitle}
               </span>
             </div>
             <span className="text-[11px] font-mono-num text-slate-400">
-              Pornit la {activeShift?.startFormatted}
+              {t.startedAt} {activeShift?.startFormatted}
             </span>
           </div>
 
@@ -134,7 +105,7 @@ export const Dashboard: React.FC = () => {
             </div>
             <div className="text-right">
               <span className="text-[10px] uppercase font-semibold text-slate-400 block">
-                Acumulat în tură
+                {t.earnedInShift}
               </span>
               <span className="font-mono-num text-sm font-bold text-emerald-400">
                 +{formatMoney(liveShiftEarnings)}
@@ -145,48 +116,48 @@ export const Dashboard: React.FC = () => {
       )}
 
       {/* Top Two Side-by-Side Cards (50% / 50%) */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4 items-stretch">
         {/* Left Card: Ore Lucrate */}
-        <div className="glass-card p-4 flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-center justify-between mb-2">
+        <div className="glass-card p-4 flex flex-col justify-between gap-3 relative overflow-hidden">
+          <div className="flex items-center justify-between gap-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Ore Lucrate
+              {t.hoursWorked}
             </span>
-            <div className="w-7 h-7 rounded-full bg-sky-500/10 border border-sky-400/20 flex items-center justify-center text-sky-400">
-              <Clock size={15} />
+            <div className="w-8 h-8 rounded-xl neu-icon-box flex items-center justify-center text-sky-400 flex-shrink-0">
+              <Clock size={16} />
             </div>
           </div>
 
-          <div className="mt-1">
+          <div className="flex flex-col gap-1">
             <div className="text-2xl font-extrabold tracking-tight text-white font-mono-num leading-tight">
               {formatMinutesToHM(totalMinutesMonth)}
             </div>
-            <div className="flex items-center gap-1.5 mt-1.5">
+            <div className="flex items-center gap-1.5">
               <span className="text-[11px] font-semibold text-sky-400 font-mono-num">
                 {formatMinutesToDecimal(totalMinutesMonth)}
               </span>
-              <span className="text-[10px] text-slate-400">total zecimal</span>
+              <span className="text-[10px] text-slate-400">{t.decimalTotal}</span>
             </div>
           </div>
         </div>
 
         {/* Right Card: Bani Acumulați */}
-        <div className="glass-card p-4 flex flex-col justify-between relative overflow-hidden">
-          <div className="flex items-center justify-between mb-2">
+        <div className="glass-card p-4 flex flex-col justify-between gap-3 relative overflow-hidden">
+          <div className="flex items-center justify-between gap-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Bani Acumulați
+              {t.moneyEarned}
             </span>
-            <div className="w-7 h-7 rounded-full bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-center text-emerald-400">
-              <Coins size={15} />
+            <div className="w-8 h-8 rounded-xl neu-icon-box flex items-center justify-center text-emerald-400 flex-shrink-0">
+              <Coins size={16} />
             </div>
           </div>
 
-          <div className="mt-1">
+          <div className="flex flex-col gap-1">
             <div className="text-2xl font-extrabold tracking-tight text-emerald-400 font-mono-num leading-tight truncate">
               {formatMoney(totalMoneyMonth)}
             </div>
-            <div className="flex items-center gap-1 mt-1.5">
-              <span className="text-[10px] text-slate-400">Tarif:</span>
+            <div className="flex items-center gap-1">
+              <span className="text-[10px] text-slate-400">{t.rateLabel}</span>
               <span className="text-[11px] font-bold text-slate-200 font-mono-num">
                 {hourlyRate} €/h
               </span>
@@ -196,30 +167,57 @@ export const Dashboard: React.FC = () => {
       </div>
 
       {/* Chart Section: Bar Chart with Days */}
-      <div className="glass-card p-4 flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
-            <TrendingUp size={16} className="text-sky-400" />
-            Ore Lucrate pe Zile
-          </h2>
+      <div className="glass-card p-4 flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-2">
+          {/* Recessed Segmented Track in top-left of Chart Card */}
+          <div className="neu-inset-well p-1 rounded-full flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedMonth('previous');
+                setSelectedBarIndex(null);
+              }}
+              className={`px-3 py-1 text-[11px] font-bold rounded-full transition-all ${
+                selectedMonth === 'previous'
+                  ? 'bg-[#2686F3] !text-white shadow-[0_3px_10px_rgba(38,134,243,0.45)]'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {t.prevMonth}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedMonth('current');
+                setSelectedBarIndex(null);
+              }}
+              className={`px-3 py-1 text-[11px] font-bold rounded-full transition-all ${
+                selectedMonth === 'current'
+                  ? 'bg-[#2686F3] !text-white shadow-[0_3px_10px_rgba(38,134,243,0.45)]'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {t.currMonth}
+            </button>
+          </div>
 
-          <div className="text-right">
+          <div className="text-right flex-shrink-0">
             <span className="text-xs font-bold text-sky-300 font-mono-num">
-              {dailyAverageHours}h / zi
+              {dailyAverageHours}h {t.perDay}
             </span>
           </div>
         </div>
 
         {/* Selected Bar Details Pill */}
         {selectedBar && (
-          <div className="glass-pill px-3 py-2 flex items-center justify-between border border-sky-400/30 bg-sky-950/40 text-xs animate-fadeIn">
+          <div className="glass-pill px-3 py-2 flex items-center justify-between text-xs animate-fadeIn">
             <div className="flex items-center gap-2">
               <span className="font-bold text-white">
-                Ziua {selectedBar.day} ({selectedBar.dayOfWeek})
+                {t.dayPrefix} {selectedBar.day} ({selectedBar.dayOfWeek})
               </span>
               {selectedBar.isToday && (
                 <span className="text-[9px] font-extrabold bg-sky-500 text-slate-950 px-1.5 py-0.5 rounded-full uppercase">
-                  Azi
+                  {t.today}
                 </span>
               )}
             </div>
@@ -261,17 +259,17 @@ export const Dashboard: React.FC = () => {
                   <div
                     style={{
                       height: `${heightPercent}%`,
-                      minHeight: '4px',
+                      minHeight: hasWork ? '8px' : bar.isToday ? '12px' : '6px',
                       transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                     }}
-                    className={`w-full rounded-t-sm transition-all ${
+                    className={`w-full rounded-md transition-all ${
                       isSelected
                         ? 'bg-gradient-to-t from-[#2686F3] to-[#79BEEE] shadow-[0_0_12px_rgba(38,134,243,0.75)]'
                         : hasWork
                         ? 'bg-gradient-to-t from-[#2686F3] to-[#84AFE6] shadow-[0_2px_8px_rgba(38,134,243,0.35)]'
                         : bar.isToday
-                        ? 'bg-slate-700/60 border border-sky-400/40'
-                        : 'bg-slate-800/40 hover:bg-slate-700/50'
+                        ? 'neu-icon-box border border-sky-400/60'
+                        : 'neu-inset-well'
                     }`}
                   />
 
@@ -296,98 +294,103 @@ export const Dashboard: React.FC = () => {
         </div>
 
         {/* Legend */}
-        <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-white/5">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-sm bg-sky-400 inline-block" />
-              <span>Zi lucrată</span>
+        <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2">
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full neu-inset-well inline-flex items-center justify-center">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#2686F3]" />
+              </span>
+              <span>{t.workedDay}</span>
             </div>
-            <div className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-sm bg-slate-800 inline-block border border-white/10" />
-              <span>Liber</span>
+            <div className="flex items-center gap-1.5">
+              <span className="w-3 h-3 rounded-full neu-inset-well inline-block" />
+              <span>{t.dayOff}</span>
             </div>
           </div>
-          <span>Maxim: {(maxDailyMinutes / 60).toFixed(0)}h / zi</span>
+          <span className="font-mono-num">{t.maxPerDay} {(maxDailyMinutes / 60).toFixed(0)}h {t.perDay}</span>
         </div>
       </div>
 
-      {/* Daily Breakdown (Desfășurător Zilnic + Total) */}
+      {/* Daily Breakdown (Stitch Etched Inner Summary Style) */}
       <div className="glass-card p-4 flex flex-col gap-3 text-xs text-slate-300">
-        <div className="flex items-center justify-between pb-2 border-b border-white/10">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center">
-              <CalendarCheck size={16} />
+            <div className="w-7 h-7 rounded-xl neu-icon-box text-sky-400 flex items-center justify-center">
+              <CalendarCheck size={15} />
             </div>
             <h2 className="text-sm font-bold text-white">
-              Desfășurător {monthName}
+              {t.breakdownTitle} {monthName}
             </h2>
           </div>
-          <span className="text-[11px] font-mono-num text-slate-400">
-            {daysWorkedMonth} {daysWorkedMonth === 1 ? 'zi' : 'zile'}
+          <span className="text-[11px] font-mono-num text-slate-400 flex-shrink-0">
+            {daysWorkedMonth} {daysWorkedMonth === 1 ? t.daySingular : t.dayPlural}
           </span>
         </div>
 
-        {/* Worked Days List */}
-        {dailyBarsData.some((b) => b.minutes > 0 || b.isLeave) ? (
-          <div className="flex flex-col gap-1.5">
-            {dailyBarsData
-              .filter((b) => b.minutes > 0 || b.isLeave)
-              .map((bar) => {
-                const dayMoney = Math.round(((bar.minutes / 60) * hourlyRate) * 100) / 100;
-                return (
-                  <div
-                    key={bar.dateKey}
-                    className="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-white/[0.03] border border-white/[0.05]"
-                  >
-                    <div className="flex items-center gap-1.5 min-w-[115px]">
-                      <span className="font-mono-num font-bold text-[#2686F3]">
-                        {String(bar.day).padStart(2, '0')} {MONTH_NAMES_SHORT_RO[currentMonthIdx]}
-                      </span>
-                      <span className="text-[11px] text-slate-400">
-                        {bar.dayOfWeek}
-                      </span>
-                      {bar.isLeave && (
-                        <span className="text-[9px] font-extrabold bg-amber-500/20 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded-md">
-                          CO
+        {/* Etched Inner Container */}
+        <div className="neu-etched rounded-2xl p-3.5 flex flex-col gap-2.5">
+          {/* Worked Days List */}
+          {dailyBarsData.some((b) => b.minutes > 0 || b.isLeave) ? (
+            <div className="flex flex-col gap-1.5">
+              {dailyBarsData
+                .filter((b) => b.minutes > 0 || b.isLeave)
+                .map((bar) => {
+                  const dayMoney = Math.round(((bar.minutes / 60) * hourlyRate) * 100) / 100;
+                  return (
+                    <div
+                      key={bar.dateKey}
+                      className="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-white/[0.03] border border-white/[0.05]"
+                    >
+                      <div className="flex items-center gap-1.5 min-w-[115px]">
+                        <span className="font-mono-num font-bold text-[#2686F3]">
+                          {String(bar.day).padStart(2, '0')} {t.monthNamesShort[currentMonthIdx]}
                         </span>
-                      )}
+                        <span className="text-[11px] text-slate-400">
+                          {bar.dayOfWeek}
+                        </span>
+                        {bar.isLeave && (
+                          <span className="text-[9px] font-extrabold bg-amber-500/20 text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded-md">
+                            CO
+                          </span>
+                        )}
+                      </div>
+
+                      <span className="font-mono-num font-semibold text-sky-300">
+                        {bar.isLeave && bar.minutes === 0 ? t.leaveLabel : formatMinutesToHM(bar.minutes)}
+                      </span>
+
+                      <span className="font-mono-num font-bold text-emerald-400 min-w-[68px] text-right">
+                        {formatMoney(dayMoney)}
+                      </span>
                     </div>
+                  );
+                })}
+            </div>
+          ) : (
+            <div className="text-center py-2 text-slate-400 text-[11px]">
+              {t.noDaysWorked}
+            </div>
+          )}
 
-                    <span className="font-mono-num font-semibold text-sky-300">
-                      {bar.isLeave && bar.minutes === 0 ? 'Concediu' : formatMinutesToHM(bar.minutes)}
-                    </span>
-
-                    <span className="font-mono-num font-bold text-emerald-400 min-w-[68px] text-right">
-                      {formatMoney(dayMoney)}
-                    </span>
-                  </div>
-                );
-              })}
+          {/* Total Row at the end of calculation */}
+          <div className="pt-2.5 flex items-center justify-between px-0.5">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-white">
+              {t.total}
+            </span>
+            <span className="font-mono-num text-sm font-extrabold text-sky-300">
+              {formatMinutesToHM(totalMinutesMonth)}
+            </span>
+            <span className="font-mono-num text-base font-extrabold text-emerald-400 min-w-[68px] text-right">
+              {formatMoney(totalMoneyMonth)}
+            </span>
           </div>
-        ) : (
-          <div className="text-center py-3 text-slate-400 text-[11px]">
-            Nicio zi lucrată în această lună
-          </div>
-        )}
-
-        {/* Total Row at the end of calculation */}
-        <div className="pt-2.5 mt-1 border-t border-white/15 flex items-center justify-between px-1">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-white">
-            Total
-          </span>
-          <span className="font-mono-num text-sm font-extrabold text-sky-300">
-            {formatMinutesToHM(totalMinutesMonth)}
-          </span>
-          <span className="font-mono-num text-base font-extrabold text-emerald-400 min-w-[68px] text-right">
-            {formatMoney(totalMoneyMonth)}
-          </span>
         </div>
       </div>
 
-      {/* Moved Worked Days Badge */}
+      {/* Worked Days Extruded Pill */}
       <div className="flex justify-center">
-        <span className="text-[11px] font-mono-num text-slate-400 bg-white/5 px-3 py-1 rounded-md border border-white/5">
-          {daysWorkedMonth} {daysWorkedMonth === 1 ? 'zi lucrată' : 'zile lucrate'}
+        <span className="glass-pill text-[11px] font-mono-num font-bold text-slate-300 px-4 py-1.5">
+          {daysWorkedMonth} {daysWorkedMonth === 1 ? t.workedDaySingular : t.workedDayPlural}
         </span>
       </div>
     </div>
