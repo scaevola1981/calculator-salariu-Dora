@@ -5,8 +5,8 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
  * Fill in projectId and apiKey from Firebase Console -> Project Settings -> Web App.
  */
 export const FIREBASE_CONFIG = {
-  projectId: 'calculator-ore-salariu-dora',
-  apiKey: 'AIzaSyDN0RmnOS1FHJpF2w0Nqj09ZDALYBYNvyY',
+  projectId: (import.meta.env.VITE_FIREBASE_PROJECT_ID || '').trim(),
+  apiKey: (import.meta.env.VITE_FIREBASE_API_KEY || '').trim(),
 };
 
 const STORAGE_LICENSE_KEY = 'dora_license_activation';
