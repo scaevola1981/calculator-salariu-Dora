@@ -55,9 +55,8 @@ export const ActivationModal: React.FC<ActivationModalProps> = ({ onActivated })
 
   return (
     <div
-      className="fixed inset-0 z-[6000] flex flex-col items-center justify-center px-5"
+      className="fixed inset-0 z-[6000] fullscreen-modal-surface flex flex-col items-center justify-center px-5"
       style={{
-        backgroundColor: 'inherit',
         paddingTop: 'max(24px, env(safe-area-inset-top, 0px))',
         paddingBottom: 'max(24px, env(safe-area-inset-bottom, 0px))',
       }}

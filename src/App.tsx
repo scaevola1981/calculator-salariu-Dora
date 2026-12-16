@@ -68,16 +68,17 @@ const AppContent: React.FC = () => {
     return () => clearTimeout(timer);
   }, [shiftStartedToast]);
 
+  if (!isActivated) {
+    return <ActivationModal onActivated={() => setIsActivated(true)} />;
+  }
+
   return (
     <div className="min-h-screen flex flex-col justify-between max-w-md mx-auto px-4 relative">
-      {/* Device-locked License Activation (if Firebase is configured) */}
-      {!isActivated && <ActivationModal onActivated={() => setIsActivated(true)} />}
-
       {/* First-install animated Onboarding */}
-      {isActivated && !isOnboarded && <OnboardingModal />}
+      {!isOnboarded && <OnboardingModal />}
 
       {/* Automatic Update Prompt Modal (Actualizează / Mai târziu) */}
-      {isActivated && isOnboarded && updatePromptOpen && updateInfo?.hasUpdate && (
+      {isOnboarded && updatePromptOpen && updateInfo?.hasUpdate && (
         <UpdateModal
           updateInfo={updateInfo}
           onClose={dismissUpdatePrompt}

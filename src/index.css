@@ -291,6 +291,14 @@ body {
   box-shadow: var(--neo-shadow-inset), 0 0 12px rgba(56, 189, 248, 0.25);
 }
 
+.fullscreen-modal-surface {
+  background-color: var(--surface-dark);
+}
+
+html.theme-light .fullscreen-modal-surface {
+  background-color: var(--surface-light);
+}
+
 /* Modal Backdrop */
 .modal-backdrop {
   position: fixed;
