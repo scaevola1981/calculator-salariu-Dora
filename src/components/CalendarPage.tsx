@@ -281,8 +281,8 @@ export const CalendarPage: React.FC = () => {
             {updateInfo?.hasUpdate ? (
               <>
                 <Download size={16} />
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-white animate-ping" />
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-white" />
+                <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-red-500 animate-ping" />
+                <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-red-600 ring-2 ring-white" />
               </>
             ) : (
               <RefreshCw size={16} className={checkingUpdate ? 'animate-spin' : ''} />

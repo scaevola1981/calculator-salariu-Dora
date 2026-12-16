@@ -1,6 +1,6 @@
-import { registerPlugin, PluginListenerHandle } from '@capacitor/core';
+import { Capacitor, registerPlugin, PluginListenerHandle } from '@capacitor/core';
 
-export const APP_VERSION = '1.2.1';
+export const APP_VERSION = '1.2.2';
 const GITHUB_LATEST_RELEASE_API =
   'https://api.github.com/repos/scaevola1981/calculator-salariu-Dora/releases/latest';
 
@@ -49,6 +49,10 @@ function isNewerVersion(latest: string, current: string): boolean {
  * Fails silently when offline so 100% offline usage is never affected.
  */
 export async function checkForAppUpdate(): Promise<UpdateInfo | null> {
+  // Only check GitHub APK/OTA releases on native Android (iPhone PWA updates automatically via web)
+  if (!Capacitor.isNativePlatform()) {
+    return null;
+  }
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);

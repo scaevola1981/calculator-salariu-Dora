@@ -1,0 +1,19 @@
+{
+  "name": "Contor Ore Dora",
+  "short_name": "Contor Ore",
+  "description": "Pontaj simplu pentru ore lucrate și salariu în Euro",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1c1c",
+  "theme_color": "#1c1c1c",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

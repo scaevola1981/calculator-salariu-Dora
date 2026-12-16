@@ -8,9 +8,9 @@ interface AppIconPlugin {
 const AppIcon = registerPlugin<AppIconPlugin>('AppIcon');
 
 export function getLogoSrc(lang: Language): string {
-  if (lang === 'en') return '/logo-en.png';
-  if (lang === 'fil') return '/logo-fil.png';
-  return '/logo.png';
+  if (lang === 'en') return './logo-en.png';
+  if (lang === 'fil') return './logo-fil.png';
+  return './logo.png';
 }
 
 export function updateWebIconAndLang(lang: Language): void {
