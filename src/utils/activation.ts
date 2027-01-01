@@ -11,6 +11,8 @@ export const FIREBASE_CONFIG = {
 
 const STORAGE_LICENSE_KEY = 'dora_license_activation';
 const STORAGE_WEB_DEVICE_KEY = 'dora_web_device_id';
+const STORAGE_HEARTBEAT_TS_KEY = 'dora_last_heartbeat_ts';
+const HEARTBEAT_COOLDOWN_MS = 15 * 60 * 1000; // max once every 15 minutes
 
 interface DeviceIdNativePlugin {
   getDeviceId(): Promise<{ deviceId: string }>;
@@ -181,5 +183,54 @@ export async function activateWithCode(rawCode: string): Promise<ActivationResul
     return { ok: true, ownerLabel };
   } catch {
     return { ok: false, reason: 'network' };
+  }
+}
+
+/**
+ * Quietly updates lastSeenAt, appVersion, and language in Firestore when online.
+ * Completely non-blocking and silent on network errors (app stays 100% offline-safe).
+ */
+export async function sendActivationHeartbeat(
+  appVersion: string,
+  language: 'ro' | 'en' | 'fil',
+  force = false
+): Promise<void> {
+  if (!isActivationConfigured()) return;
+  const stored = loadStoredActivation();
+  if (!stored || !stored.code) return;
+
+  try {
+    const now = Date.now();
+    if (!force) {
+      const lastTs = Number(localStorage.getItem(STORAGE_HEARTBEAT_TS_KEY) || '0');
+      if (now - lastTs < HEARTBEAT_COOLDOWN_MS) {
+        return;
+      }
+    }
+
+    const baseUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+      FIREBASE_CONFIG.projectId.trim()
+    )}/databases/(default)/documents/activation_codes/${encodeURIComponent(stored.code)}`;
+    const patchUrl =
+      `${baseUrl}?updateMask.fieldPaths=lastSeenAt&updateMask.fieldPaths=appVersion&updateMask.fieldPaths=language` +
+      `&key=${encodeURIComponent(FIREBASE_CONFIG.apiKey.trim())}`;
+
+    const res = await fetch(patchUrl, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fields: {
+          lastSeenAt: { stringValue: new Date(now).toISOString() },
+          appVersion: { stringValue: appVersion.slice(0, 32) },
+          language: { stringValue: language },
+        },
+      }),
+    });
+
+    if (res.ok) {
+      localStorage.setItem(STORAGE_HEARTBEAT_TS_KEY, String(now));
+    }
+  } catch {
+    // Offline or blocked -> ignore silently
   }
 }

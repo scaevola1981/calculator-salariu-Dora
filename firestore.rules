@@ -9,19 +9,28 @@ rules_version = '2';
 // Collection: activation_codes
 // Document ID: {code} - Secret activation code string (e.g., "DORA-2026-01")
 // Access Model: Unauthenticated standalone Android app (no Firebase Auth).
-//               Clients may only fetch an exact code by document ID (get)
-//               and perform a one-time device-lock claim (update).
+//               Clients may only fetch an exact code by document ID (get),
+//               perform a one-time device-lock claim (update Case 1), and
+//               send optional usage heartbeats on an already-claimed active
+//               code (update Case 2).
 //               All code creation, deletion, and admin edits happen exclusively
 //               via Firebase Console or Admin SDK.
 // Fields:
 //   - ownerLabel: string (optional, admin-managed, immutable by clients)
 //       Human-readable label for the code recipient.
 //   - isActive: bool (required, admin-managed, immutable by clients)
-//       Must be true for a code to be claimed.
+//       Must be true for a code to be claimed or updated with heartbeats.
 //   - deviceId: string | null (absent, null, or "" while unclaimed; once claimed,
-//       string of length 6..128 permanently locking the code to one device)
+//       string of length 6..128 permanently locking the code to one device,
+//       immutable after claim)
 //   - activatedAt: string (written on claim; ISO-8601 timestamp string of
-//       length 10..64)
+//       length 10..64, immutable after claim)
+//   - lastSeenAt: string (optional, written on usage heartbeat; ISO-8601
+//       timestamp string of length 10..64)
+//   - appVersion: string (optional, written on usage heartbeat; string of
+//       length 1..32)
+//   - language: string (optional, written on usage heartbeat; enum in
+//       ['ro', 'en', 'fil'])
 //
 // ===============================================================
 
@@ -93,6 +102,21 @@ service cloud.firestore {
         validStringLength(data, 'activatedAt', 10, 64);
     }
 
+    // Validates the post-update state of a usage heartbeat on an already-claimed
+    // active activation code. Enforces strict types, length bounds (anti-DoS),
+    // allowed language enum values, and active status.
+    function isValidUsageHeartbeat(data) {
+      return hasRequiredFields(['isActive', 'deviceId', 'lastSeenAt', 'appVersion', 'language']) &&
+        data.isActive is bool &&
+        data.isActive == true &&
+        validStringLength(data, 'deviceId', 6, 128) &&
+        validStringLength(data, 'lastSeenAt', 10, 64) &&
+        validStringLength(data, 'appVersion', 1, 32) &&
+        'language' in data &&
+        data.language is string &&
+        data.language in ['ro', 'en', 'fil'];
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -108,14 +132,27 @@ service cloud.firestore {
       // Only Firebase Console / Admin SDK may create or delete activation codes.
       allow create, delete: if false;
 
-      // Allow a single, irreversible device-lock claim when the code is active
-      // and unclaimed. Only `deviceId` and `activatedAt` may be modified, and
-      // the resulting document must pass full schema and length validation.
+      // Case 1: Allow a single, irreversible device-lock claim when the code
+      // is active and unclaimed. Only `deviceId` and `activatedAt` may be
+      // modified, and the resulting document must pass full schema and length
+      // validation.
       allow update: if 'isActive' in resource.data &&
         resource.data.isActive == true &&
         isUnclaimed(resource.data) &&
         onlyAllowedKeysModified(['deviceId', 'activatedAt']) &&
         isValidActivationClaim(request.resource.data);
+
+      // Case 2: Allow usage heartbeat updates on an already-claimed active
+      // code. Only `lastSeenAt`, `appVersion`, and `language` may be modified;
+      // `deviceId` and `isActive` remain explicitly immutable, and all
+      // heartbeat fields must pass strict type, length, and enum validation.
+      allow update: if 'isActive' in resource.data &&
+        resource.data.isActive == true &&
+        !isUnclaimed(resource.data) &&
+        onlyAllowedKeysModified(['lastSeenAt', 'appVersion', 'language']) &&
+        request.resource.data.deviceId == resource.data.deviceId &&
+        request.resource.data.isActive == true &&
+        isValidUsageHeartbeat(request.resource.data);
     }
 
     // ===============================================================

@@ -6,7 +6,12 @@ import { NavBar } from './components/NavBar';
 import { OnboardingModal } from './components/OnboardingModal';
 import { ActivationModal } from './components/ActivationModal';
 import { UpdateModal } from './components/UpdateModal';
-import { isActivationConfigured, loadStoredActivation } from './utils/activation';
+import {
+  isActivationConfigured,
+  loadStoredActivation,
+  sendActivationHeartbeat,
+} from './utils/activation';
+import { APP_VERSION } from './utils/updater';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { formatMinutesToHM, formatMoney } from './utils/timeFormat';
 import { CheckCircle2, PlayCircle, X } from 'lucide-react';
@@ -30,8 +35,23 @@ const AppContent: React.FC = () => {
     updateInfo,
     updatePromptOpen,
     dismissUpdatePrompt,
+    language,
     t,
   } = useWork();
+
+  // Send quiet usage heartbeat (lastSeenAt, appVersion, language) when activated & online
+  useEffect(() => {
+    if (!isActivated) return;
+    sendActivationHeartbeat(APP_VERSION, language);
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        sendActivationHeartbeat(APP_VERSION, language);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [isActivated, language]);
 
   // Configure native Android status bar based on theme
   useEffect(() => {
