@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin, PluginListenerHandle } from '@capacitor/core';
 
-export const APP_VERSION = '1.2.4';
+export const APP_VERSION = '1.2.5';
 const GITHUB_LATEST_RELEASE_API =
   'https://api.github.com/repos/scaevola1981/calculator-salariu-Dora/releases/latest';
 
@@ -49,9 +49,34 @@ function isNewerVersion(latest: string, current: string): boolean {
  * Fails silently when offline so 100% offline usage is never affected.
  */
 export async function checkForAppUpdate(): Promise<UpdateInfo | null> {
-  // Only check GitHub APK/OTA releases on native Android (iPhone PWA updates automatically via web)
+  // On iPhone / Web PWA: check ./version.json (cache-busted) so the update modal & red button work automatically
   if (!Capacitor.isNativePlatform()) {
-    return null;
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(`./version.json?t=${Date.now()}`, {
+        signal: controller.signal,
+        cache: 'no-store',
+      });
+      clearTimeout(timeoutId);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const latest: string = String(data?.version || '').replace(/^v/i, '').trim();
+      if (!latest || !isNewerVersion(latest, APP_VERSION)) {
+        return {
+          hasUpdate: false,
+          latestVersion: latest || APP_VERSION,
+          downloadUrl: '',
+        };
+      }
+      return {
+        hasUpdate: true,
+        latestVersion: latest,
+        downloadUrl: 'web-reload',
+      };
+    } catch {
+      return null;
+    }
   }
   try {
     const controller = new AbortController();

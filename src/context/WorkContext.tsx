@@ -118,7 +118,7 @@ export const WorkProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const recheckUpdate = useCallback(async (force = false) => {
     const now = Date.now();
-    if (!force && now - lastCheckTsRef.current < 15000) {
+    if (!force && now - lastCheckTsRef.current < 10000) {
       return null;
     }
     lastCheckTsRef.current = now;
@@ -145,29 +145,37 @@ export const WorkProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [updateInfo]);
 
-  // Check for updates automatically on mount, app resume (visibilitychange/focus), and every 5 min
+  // Check for updates automatically on mount, app resume (Android & iOS), network reconnect, and every 2 min
   useEffect(() => {
     recheckUpdate(true);
 
-    const handleResume = () => {
+    const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
         recheckUpdate(false);
       }
     };
 
-    const handleFocus = () => {
+    const handleResume = () => {
       recheckUpdate(false);
     };
 
-    document.addEventListener('visibilitychange', handleResume);
-    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
+    document.addEventListener('resume', handleResume);
+    window.addEventListener('focus', handleResume);
+    window.addEventListener('pageshow', handleResume);
+    window.addEventListener('online', handleResume);
     const interval = setInterval(() => {
-      recheckUpdate(false);
-    }, 5 * 60 * 1000);
+      if (document.visibilityState === 'visible') {
+        recheckUpdate(false);
+      }
+    }, 2 * 60 * 1000);
 
     return () => {
-      document.removeEventListener('visibilitychange', handleResume);
-      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      document.removeEventListener('resume', handleResume);
+      window.removeEventListener('focus', handleResume);
+      window.removeEventListener('pageshow', handleResume);
+      window.removeEventListener('online', handleResume);
       clearInterval(interval);
     };
   }, [recheckUpdate]);
