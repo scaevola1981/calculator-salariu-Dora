@@ -7,6 +7,7 @@ import {
 } from '../utils/timeFormat';
 import { DayEditModal } from './DayEditModal';
 import { LanguageDropdown } from './LanguageDropdown';
+import { UpdateButton } from './UpdateButton';
 import { getLogoSrc } from '../utils/appIcon';
 import {
   Coins,
@@ -16,8 +17,6 @@ import {
   Minus,
   Sun,
   Moon,
-  RefreshCw,
-  Download,
   User,
   Share2,
   Upload,
@@ -39,10 +38,6 @@ export const CalendarPage: React.FC = () => {
     dailyBarsData,
     theme,
     toggleTheme,
-    updateInfo,
-    checkingUpdate,
-    recheckUpdate,
-    openUpdatePrompt,
     userName,
     setUserName,
     importBackup,
@@ -54,17 +49,6 @@ export const CalendarPage: React.FC = () => {
   const [rateInputValue, setRateInputValue] = useState<string>(String(hourlyRate));
   const [backupNotice, setBackupNotice] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const handleUpdateButtonClick = async () => {
-    if (updateInfo?.hasUpdate && updateInfo.downloadUrl) {
-      openUpdatePrompt();
-      return;
-    }
-    const info = await recheckUpdate(true);
-    if (info?.hasUpdate && info.downloadUrl) {
-      openUpdatePrompt();
-    }
-  };
 
   // Sync rate input if external change
   React.useEffect(() => {
@@ -257,37 +241,7 @@ export const CalendarPage: React.FC = () => {
         </div>
         <div className="flex items-center gap-1.5 flex-shrink-0">
           <LanguageDropdown />
-
-          <button
-            type="button"
-            onClick={handleUpdateButtonClick}
-            disabled={checkingUpdate}
-            aria-label={
-              updateInfo?.hasUpdate
-                ? `Update nou v${updateInfo.latestVersion} disponibil`
-                : `Verifică update (v${APP_VERSION})`
-            }
-            title={
-              updateInfo?.hasUpdate
-                ? `Update nou v${updateInfo.latestVersion}! Apasă pentru actualizare`
-                : `Verifică update (v${APP_VERSION})`
-            }
-            className={`relative w-[42px] h-10 rounded-full flex items-center justify-center transition-all active:scale-95 !text-white ${
-              updateInfo?.hasUpdate
-                ? 'bg-rose-500 border border-rose-400/70 shadow-[0_0_14px_rgba(244,63,94,0.75)] hover:scale-105'
-                : 'bg-[#2686F3] border border-[#79BEEE]/70 shadow-[0_0_12px_rgba(38,134,243,0.45)] hover:scale-105'
-            }`}
-          >
-            {updateInfo?.hasUpdate ? (
-              <>
-                <Download size={16} />
-                <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-red-500 animate-ping" />
-                <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-red-600 ring-2 ring-white" />
-              </>
-            ) : (
-              <RefreshCw size={16} className={checkingUpdate ? 'animate-spin' : ''} />
-            )}
-          </button>
+          <UpdateButton />
 
           <button
             type="button"

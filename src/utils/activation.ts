@@ -12,6 +12,7 @@ export const FIREBASE_CONFIG = {
 const STORAGE_LICENSE_KEY = 'dora_license_activation';
 const STORAGE_WEB_DEVICE_KEY = 'dora_web_device_id';
 const STORAGE_HEARTBEAT_TS_KEY = 'dora_last_heartbeat_ts';
+const STORAGE_HEARTBEAT_VER_KEY = 'dora_last_heartbeat_ver';
 const HEARTBEAT_COOLDOWN_MS = 15 * 60 * 1000; // max once every 15 minutes
 
 function formatReadableDateTime(date: Date): string {
@@ -211,7 +212,8 @@ export async function sendActivationHeartbeat(
 
   try {
     const now = Date.now();
-    if (!force) {
+    const lastVer = localStorage.getItem(STORAGE_HEARTBEAT_VER_KEY) || '';
+    if (!force && lastVer === appVersion) {
       const lastTs = Number(localStorage.getItem(STORAGE_HEARTBEAT_TS_KEY) || '0');
       if (now - lastTs < HEARTBEAT_COOLDOWN_MS) {
         return;
@@ -239,6 +241,7 @@ export async function sendActivationHeartbeat(
 
     if (res.ok) {
       localStorage.setItem(STORAGE_HEARTBEAT_TS_KEY, String(now));
+      localStorage.setItem(STORAGE_HEARTBEAT_VER_KEY, appVersion);
     }
   } catch {
     // Offline or blocked -> ignore silently

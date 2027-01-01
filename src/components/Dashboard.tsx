@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { getLogoSrc } from '../utils/appIcon';
 import { LanguageDropdown } from './LanguageDropdown';
+import { UpdateButton } from './UpdateButton';
 
 export const Dashboard: React.FC = () => {
   const {
@@ -64,9 +65,10 @@ export const Dashboard: React.FC = () => {
           />
         </div>
 
-        {/* Header Right Controls: Language + Theme Toggle */}
-        <div className="flex items-center gap-2 flex-shrink-0">
+        {/* Header Right Controls: Language + Update + Theme Toggle */}
+        <div className="flex items-center gap-1.5 flex-shrink-0">
           <LanguageDropdown />
+          <UpdateButton />
 
           <button
             type="button"
