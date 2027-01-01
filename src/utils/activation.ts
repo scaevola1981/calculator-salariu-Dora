@@ -14,6 +14,16 @@ const STORAGE_WEB_DEVICE_KEY = 'dora_web_device_id';
 const STORAGE_HEARTBEAT_TS_KEY = 'dora_last_heartbeat_ts';
 const HEARTBEAT_COOLDOWN_MS = 15 * 60 * 1000; // max once every 15 minutes
 
+function formatReadableDateTime(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const day = pad(date.getDate());
+  const month = pad(date.getMonth() + 1);
+  const year = date.getFullYear();
+  const hours = pad(date.getHours());
+  const mins = pad(date.getMinutes());
+  return `${day}.${month}.${year} ${hours}:${mins}`;
+}
+
 interface DeviceIdNativePlugin {
   getDeviceId(): Promise<{ deviceId: string }>;
 }
@@ -142,7 +152,7 @@ export async function activateWithCode(rawCode: string): Promise<ActivationResul
       saveStoredActivation({
         code: cleanCode,
         deviceId,
-        activatedAt: fields.activatedAt?.stringValue || new Date().toISOString(),
+        activatedAt: fields.activatedAt?.stringValue || formatReadableDateTime(new Date()),
         ownerLabel,
       });
       return { ok: true, ownerLabel };
@@ -154,7 +164,7 @@ export async function activateWithCode(rawCode: string): Promise<ActivationResul
     }
 
     // 2. Unclaimed code -> atomically lock to this deviceId (enforced by Firestore Security Rules)
-    const nowIso = new Date().toISOString();
+    const nowFormatted = formatReadableDateTime(new Date());
     const patchUrl = `${baseUrl}?updateMask.fieldPaths=deviceId&updateMask.fieldPaths=activatedAt&${keyParam}`;
     const patchRes = await fetch(patchUrl, {
       method: 'PATCH',
@@ -162,7 +172,7 @@ export async function activateWithCode(rawCode: string): Promise<ActivationResul
       body: JSON.stringify({
         fields: {
           deviceId: { stringValue: deviceId },
-          activatedAt: { stringValue: nowIso },
+          activatedAt: { stringValue: nowFormatted },
         },
       }),
     });
@@ -177,7 +187,7 @@ export async function activateWithCode(rawCode: string): Promise<ActivationResul
     saveStoredActivation({
       code: cleanCode,
       deviceId,
-      activatedAt: nowIso,
+      activatedAt: nowFormatted,
       ownerLabel,
     });
     return { ok: true, ownerLabel };
@@ -220,7 +230,7 @@ export async function sendActivationHeartbeat(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         fields: {
-          lastSeenAt: { stringValue: new Date(now).toISOString() },
+          lastSeenAt: { stringValue: formatReadableDateTime(new Date(now)) },
           appVersion: { stringValue: appVersion.slice(0, 32) },
           language: { stringValue: language },
         },
